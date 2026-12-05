@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>EchoWorld</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<style>
+:root{--bg:#060a22;--bg2:#160c3d;--tx:#eef0ff;--mut:#a5acd6;--v:#8b5cf6;--s:#38bdf8;--p:#f472b6;--glass:rgba(255,255,255,.07);--bd:rgba(160,150,255,.28);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;color:var(--tx);background:radial-gradient(1100px 650px at 15% -10%,#4b23b455,transparent),radial-gradient(900px 600px at 95% 15%,#0ea5e940,transparent),linear-gradient(160deg,var(--bg),var(--bg2));background-attachment:fixed;min-height:100vh;overflow-x:hidden}
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+.star{position:absolute;width:3px;height:3px;border-radius:50%;background:#fff;opacity:.5;animation:tw 3.5s ease-in-out infinite}
+@keyframes tw{50%{opacity:.1;transform:scale(.6)}}
+.wrap{position:relative;z-index:1;max-width:1100px;margin:0 auto;padding:16px}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--s);outline-offset:2px}
+.glass{background:var(--glass);border:1px solid var(--bd);border-radius:22px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 10px 40px #0006,inset 0 0 30px #8b5cf61a}
+.btn{border:0;border-radius:999px;padding:10px 20px;font-weight:600;background:linear-gradient(90deg,var(--v),var(--s));box-shadow:0 0 20px #8b5cf666;transition:.25s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 0 34px #38bdf8aa}
+.btn.ghost{background:var(--glass);border:1px solid var(--bd);box-shadow:none;padding:7px 14px;font-weight:500;font-size:.88rem}
+nav{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:4px 2px 0}
+.logo{font-weight:800;font-size:1.25rem}.logo span{color:var(--s)}
+.nr{display:flex;gap:8px;align-items:center}
+.badge{padding:6px 14px;border-radius:999px;border:1px solid var(--bd);background:var(--glass);font-size:.85rem;color:var(--s)}
+.hero{display:grid;grid-template-columns:1.1fr .9fr;gap:10px;align-items:center;min-height:440px}
+h1{font-size:clamp(2.2rem,6vw,4rem);margin:.15em 0 .2em;line-height:1.05;background:linear-gradient(90deg,#fff,#c4b5fd,var(--s),#fff);background-size:300% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shim 8s linear infinite}
+@keyframes shim{to{background-position:300% 0}}
+.hero p{color:var(--mut);line-height:1.6;max-width:34em;margin:0 0 18px}
+/* hero art */
+.stage{position:relative;height:420px;display:grid;place-items:center}
+.core{position:relative;width:190px;height:190px;border-radius:50%;background:radial-gradient(circle at 32% 26%,#a5b4fc,#6d3df0 40%,#1b1065 85%);box-shadow:0 0 90px #8b5cf6bb,0 0 40px #38bdf866,inset -18px -22px 50px #000a;animation:hov 6s ease-in-out infinite}
+@keyframes hov{50%{transform:translateY(-12px)}}
+.core svg{position:absolute;inset:0;width:100%;height:100%}
+.core line{stroke:#bae6fd;stroke-width:1.2;opacity:.6}
+.core circle{fill:#e0f2fe;animation:np 2.4s ease-in-out infinite}
+@keyframes np{50%{opacity:.25;r:2}}
+.orbit{position:absolute;left:50%;top:50%;border-radius:50%;border:1px dashed #a78bfa88;animation:spin 20s linear infinite}
+.o1{width:270px;height:270px;margin:-135px 0 0 -135px}
+.o2{width:350px;height:350px;margin:-175px 0 0 -175px;animation-duration:30s;animation-direction:reverse;border-color:#38bdf877}
+.o3{width:420px;height:420px;margin:-210px 0 0 -210px;animation-duration:42s;border-color:#f472b655}
+@keyframes spin{to{transform:rotate(360deg)}}
+.oc{position:absolute;top:-23px;left:50%;margin-left:-23px;width:46px;height:46px;border-radius:14px;display:grid;place-items:center;font-size:1.4rem;background:#ffffff18;border:1px solid #fff4;backdrop-filter:blur(8px);box-shadow:0 0 22px #8b5cf6aa;animation:spin 20s linear infinite reverse}
+.o2 .oc{animation-duration:30s;animation-direction:normal;top:auto;bottom:-23px}
+.o3 .oc{animation-duration:42s;animation-direction:reverse}
+.o1 .oc.b{top:auto;bottom:-23px}.o3 .oc.b{top:50%;left:auto;right:-23px;margin-top:-23px}
+.tag{position:absolute;padding:8px 14px;border-radius:14px;font-size:.82rem;font-weight:600;animation:hov 5s ease-in-out infinite}
+.tg1{left:0;top:18%}.tg2{right:0;bottom:16%;animation-delay:-2.5s}
+.cap{position:absolute;top:34px;font-size:2.4rem;filter:drop-shadow(0 0 12px #8b5cf6);animation:hov 4s ease-in-out infinite;z-index:2}
+/* search */
+.sw{max-width:780px}
+.sb{display:flex;align-items:center;gap:6px;padding:7px 8px 7px 18px;border-radius:999px;transition:.3s}
+.sb:focus-within{box-shadow:0 0 0 2px var(--s),0 0 40px #38bdf877}
+.sb input.t{flex:1;min-width:0;background:none;border:0;color:var(--tx);font:inherit;font-size:1.02rem;padding:11px 4px;outline:0}
+.ib{width:40px;height:40px;border-radius:50%;border:1px solid var(--bd);background:var(--glass);font-size:1rem;flex:none}
+.ib:hover{border-color:var(--s)}
+.ib.go{background:linear-gradient(135deg,var(--v),var(--s));border:0}
+.ib.rec{background:#ef4444;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px #ef444433}}
+#wave{display:none;gap:4px;align-items:center;height:30px;margin:8px 20px 0}
+#wave.on{display:flex}#wave i{width:4px;border-radius:3px;background:linear-gradient(var(--s),var(--v));animation:wv 1s ease-in-out infinite}
+@keyframes wv{50%{height:26px}0%,100%{height:6px}}
+.under{display:flex;gap:6px;align-items:center;margin-top:10px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.under::-webkit-scrollbar{display:none}
+.pill{flex:none;padding:5px 12px;border-radius:999px;background:var(--glass);border:1px solid var(--bd);font-size:.8rem;color:var(--mut);transition:.2s;white-space:nowrap}
+.pill:hover,.pill.on{border-color:var(--s);color:var(--tx)}
+.pill.on{background:#8b5cf633}
+.sep{flex:none;width:1px;height:18px;background:var(--bd)}
+#att{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.at{padding:4px 10px;border-radius:999px;background:#38bdf822;border:1px solid #38bdf866;font-size:.78rem}
+.at button{background:none;border:0;padding:0 0 0 6px}
+/* thread */
+#thread{margin-top:18px}
+.msg{padding:16px 18px;margin-bottom:12px;line-height:1.65;overflow-wrap:anywhere;animation:in .4s ease}
+.msg.u{background:linear-gradient(90deg,#8b5cf633,#38bdf822)}
+.msg h4{margin:.8em 0 .3em;color:#c4b5fd}.msg pre{background:#050824;padding:12px;border-radius:12px;overflow-x:auto}.msg code{font-family:Consolas,monospace;color:#7dd3fc}
+.msg ul{margin:.4em 0;padding-left:1.2em}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.dots span{display:inline-block;width:8px;height:8px;margin-right:5px;border-radius:50%;background:var(--s);animation:wv2 1s infinite}.dots span:nth-child(2){animation-delay:.2s}.dots span:nth-child(3){animation-delay:.4s}
+@keyframes wv2{50%{transform:translateY(-6px);opacity:.4}}
+@keyframes in{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+/* reveal */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}.rv.in{opacity:1;transform:none}
+.cards4{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:26px 0}
+.cd{position:relative;overflow:hidden;padding:22px 16px;text-align:left;transition:transform .3s,box-shadow .3s,opacity .7s}
+.cd::after{content:"";position:absolute;top:0;left:-80%;width:50%;height:100%;background:linear-gradient(100deg,transparent,#ffffff30,transparent);transform:skewX(-20deg);transition:left .7s}
+.cd:hover::after{left:130%}
+.cd:hover{transform:translateY(-8px) scale(1.02);box-shadow:0 0 44px #8b5cf699}
+.cd i{font-style:normal;font-size:1.9rem;display:block;margin-bottom:8px;animation:hov 4s ease-in-out infinite}
+.cd b{font-size:1.1rem}.cd span{display:block;color:var(--mut);font-size:.88rem;margin-top:4px}
+.feat{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:18px}.feat>div{transition:.3s}.feat>div:hover{transform:translateY(-4px)}.feat span{color:var(--mut);font-size:.9rem}
+footer{text-align:center;padding:26px 0 12px;color:var(--mut);font-size:.9rem;line-height:1.7}
+footer h3{color:var(--tx);margin:0 0 6px}footer a{color:var(--s)}
+/* drawer */
+#dr{position:fixed;left:0;top:0;bottom:0;width:310px;max-width:86vw;z-index:20;transform:translateX(-105%);transition:transform .3s;padding:calc(14px + env(safe-area-inset-top,0px)) 12px 12px;background:#0a0f33f2;border-right:1px solid var(--bd);display:flex;flex-direction:column;gap:10px}
+#dr.on{transform:none}
+#ov{position:fixed;inset:0;background:#0008;z-index:19;display:none}#ov.on{display:block}
+#hl{overflow-y:auto;flex:1}
+.hi{display:flex;align-items:center;gap:4px;border-radius:12px;padding:2px}
+.hi:hover,.hi.cur{background:#ffffff12}
+.hi .ti{flex:1;min-width:0;text-align:left;background:none;border:0;padding:9px 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hi .sm{background:none;border:0;padding:6px;font-size:.85rem;opacity:.7}.hi .sm:hover{opacity:1}
+.hd{font-size:.75rem;color:var(--mut);margin:10px 8px 4px}
+#toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:#111a44;border:1px solid var(--bd);padding:10px 18px;border-radius:999px;z-index:30;display:none;max-width:92vw}
+@media(max-width:820px){.hero{grid-template-columns:1fr}.stage{height:360px;order:-1;transform:scale(.8);margin:-30px 0}.cards4{grid-template-columns:1fr 1fr}.feat{grid-template-columns:1fr}.badge{display:none}}
+@media(max-width:420px){.cards4{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+</style></head><body>
+<div id="stars" aria-hidden="true"></div>
+<div id="ov"></div>
+<aside id="dr" class="glass" aria-label="Chat history">
+ <button class="btn" id="nc">＋ New chat</button>
+ <div id="hl"></div>
+</aside>
+<div class="wrap">
+<nav><div class="nr"><button class="ib" id="hb" aria-label="Open chat history" title="Chat history">☰</button><div class="logo">Echo<span>World</span></div></div><span class="badge">Next-Gen AI Platform</span></nav>
+<section class="hero">
+ <div>
+  <h1>Ask anything.<br>Learn everything.</h1>
+  <p>One search bar for notes, quizzes, assignments and exam prep. Ask in plain words, attach your files, and turn answers into documents.</p>
+  <div class="sw">
+   <div class="glass sb" role="search">
+    <span aria-hidden="true">🔍</span>
+    <input class="t" id="q" autocomplete="off" placeholder="Search notes, quiz, assignments, exam prep…" aria-label="Ask EchoWorld">
+    <button class="ib" id="clr" aria-label="Clear" title="Clear" style="display:none">✕</button>
+    <button class="ib" id="af" aria-label="Attach files" title="Attach files">📎</button>
+    <button class="ib" id="ad" aria-label="Attach a folder" title="Attach a folder">📁</button>
+    <button class="ib" id="mic" aria-label="Voice input" title="Voice input">🎤</button>
+    <button class="ib go" id="go" aria-label="Ask" title="Ask">➤</button>
+   </div>
+   <input type="file" id="fi" multiple hidden accept=".txt,.md,.csv,.json,.js,.ts,.py,.java,.c,.cpp,.h,.html,.css,.xml,.yml,.yaml,.sql,.log,.tex,image/png,image/jpeg,image/webp,image/gif">
+   <input type="file" id="di" webkitdirectory multiple hidden>
+   <div id="att"></div>
+   <div id="wave" aria-hidden="true"></div>
+   <div class="under" id="under"></div>
+  </div>
+ </div>
+ <div class="stage" aria-hidden="true">
+  <div class="orbit o1"><div class="oc">📚</div><div class="oc b">💡</div></div>
+  <div class="orbit o2"><div class="oc">💻</div></div>
+  <div class="orbit o3"><div class="oc">📊</div><div class="oc b">🎯</div></div>
+  <div class="cap">🎓</div>
+  <div class="core"><svg viewBox="0 0 190 190"><g>
+   <line x1="95" y1="45" x2="55" y2="85"/><line x1="95" y1="45" x2="135" y2="85"/><line x1="55" y1="85" x2="135" y2="85"/><line x1="55" y1="85" x2="75" y2="135"/><line x1="135" y1="85" x2="115" y2="135"/><line x1="75" y1="135" x2="115" y2="135"/><line x1="95" y1="45" x2="95" y2="105"/><line x1="95" y1="105" x2="75" y2="135"/><line x1="95" y1="105" x2="115" y2="135"/><line x1="55" y1="85" x2="95" y2="105"/><line x1="135" y1="85" x2="95" y2="105"/>
+   <circle cx="95" cy="45" r="4"/><circle cx="55" cy="85" r="4" style="animation-delay:.4s"/><circle cx="135" cy="85" r="4" style="animation-delay:.8s"/><circle cx="95" cy="105" r="6" style="animation-delay:.2s"/><circle cx="75" cy="135" r="4" style="animation-delay:1.2s"/><circle cx="115" cy="135" r="4" style="animation-delay:1.6s"/></g></svg></div>
+  <div class="tag glass tg1">Deep Learning</div><div class="tag glass tg2">Smart Solutions</div>
+ </div>
+</section>
+
+<div class="cards4">
+ <button class="glass cd rv" data-m="tutor"><i>🤖</i><b>AI Study Tutor</b><span>Explain any topic step by step</span></button>
+ <button class="glass cd rv" data-m="quiz" style="transition-delay:.1s"><i>🧠</i><b>Quiz</b><span>Get a quiz on any topic</span></button>
+ <button class="glass cd rv" data-m="assign" style="transition-delay:.2s"><i>📝</i><b>Assignments</b><span>Outlines, ideas and a plan</span></button>
+ <button class="glass cd rv" data-m="exam" style="transition-delay:.3s"><i>🎯</i><b>Exam Prep</b><span>Short notes and key questions</span></button>
+</div>
+<div id="thread" aria-live="polite"></div>
+<div class="glass feat rv">
+ <div><b>Cutting-edge AI</b><br><span>Thoughtful tools for learning and creating.</span></div>
+ <div><b>Global Access</b><br><span>Ask about any subject from anywhere.</span></div>
+ <div><b>Privacy-minded</b><br><span>No account needed. Chats stay in this browser.</span></div>
+</div>
+<footer class="rv">
+ <h3>Build a Smarter Future with EchoWorld</h3>
+ EchoWorld is a safe learning space. Be kind, be respectful, learn together.<br>
+ Designed by Zoya Naeem • BS Artificial Intelligence • University of Kotli<br>
+ Founder &amp; Developer: Zoya Naeem • <a href="mailto:zoya121300@gmail.com">zoya121300@gmail.com</a> • <a href="mailto:zoya121300@gmail.com?subject=EchoWorld%20problem">Report a Problem</a>
+</footer>
+</div>
+<div id="toast" role="status"></div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function toast(m){var t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(function(){t.style.display='none'},3600)}
+var st=$('stars');for(var i=0;i<45;i++){var s=document.createElement('i');s.className='star';s.style.cssText='left:'+Math.random()*100+'%;top:'+Math.random()*100+'%;animation-delay:'+Math.random()*3+'s';st.appendChild(s)}
+for(i=0;i<22;i++){var w=document.createElement('i');w.style.animationDelay=(i*.07)+'s';$('wave').appendChild(w)}
+var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}})},{threshold:.15});
+document.querySelectorAll('.rv').forEach(function(e){io.observe(e)});
+var MODES={
+ tutor:{n:'Tutor',ph:'Ask any question, e.g. Explain recursion with an example',ins:'Act as a friendly study tutor. Explain step by step in simple English with a short example.',ch:['Explain recursion simply','What is a neural network?','Solve: 2x + 6 = 14']},
+ quiz:{n:'Quiz',ph:'Enter a topic, e.g. Photosynthesis',ins:'Create a 5-question multiple choice quiz on the topic given. Give 4 options per question, then an answer key with one-line explanations at the end.',ch:['Python basics','World War 2','Database normalization']},
+ assign:{n:'Assignments',ph:'Describe your assignment or topic',ins:'Help the student understand the assignment: give an outline, key ideas and a step-by-step plan. Encourage them to write the final work in their own words. Do not write the full assignment.',ch:['Essay on climate change','Report on machine learning','Plan a final-year project']},
+ exam:{n:'Exam Prep',ph:'Enter an exam topic, e.g. Calculus limits',ins:'Give concise revision notes, 5 important questions with short answers, and 3 study tips for the topic given.',ch:['Digital Logic Design','Discrete Mathematics','Operating Systems']}
+};
+var DEF=['Explain blockchain simply','How do vaccines work?','Tips to study effectively'];
+var mode=null,sample=null,dls=null,imgOK=false,busy=false,ctl=null,att=[];
+var KEY='echoworld.chats.v1',chats=[],cur=null;
+try{chats=JSON.parse(localStorage.getItem(KEY)||'[]')}catch(e){chats=[]}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(chats))}catch(e){toast('Chat history could not be saved on this device.')}}
+function under(){var u=$('under');u.innerHTML='';
+ Object.keys(MODES).forEach(function(k){var b=document.createElement('button');b.className='pill'+(mode===k?' on':'');b.textContent=MODES[k].n;b.onclick=function(){setMode(mode===k?null:k)};u.appendChild(b)});
+ var sp=document.createElement('span');sp.className='sep';u.appendChild(sp);
+ (mode?MODES[mode].ch:DEF).forEach(function(t){var b=document.createElement('button');b.className='pill';b.textContent=t;b.onclick=function(){$('q').value=t;ask()};u.appendChild(b)})}
+function setMode(m){mode=m;$('q').placeholder=m?MODES[m].ph:'Search notes, quiz, assignments, exam prep…';under();$('q').focus()}
+document.querySelectorAll('[data-m]').forEach(function(b){b.onclick=function(){setMode(b.dataset.m);window.scrollTo({top:0,behavior:'smooth'})}});
+under();
+$('q').oninput=function(){$('clr').style.display=$('q').value?'':'none'};
+$('q').onkeydown=function(e){if(e.key==='Enter')ask()};
+$('clr').onclick=function(){$('q').value='';$('clr').style.display='none';$('q').focus()};
+$('go').onclick=ask;
+// markdown
+function md(t){var h=esc(t);
+ h=h.replace(/```(?:\w+)?\n?([\s\S]*?)```/g,function(m,c){return '<pre><code>'+c+'</code></pre>'});
+ h=h.replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>');
+ h=h.replace(/^#{1,4} (.+)$/gm,'<h4>$1</h4>').replace(/^[-*] (.+)$/gm,'<li>$1</li>');
+ h=h.replace(/(<li>[\s\S]*?<\/li>)(?!\n<li>)/g,'<ul>$1</ul>');
+ return h.replace(/\n(?!<)/g,'<br>').replace(/<br>(<\/?(ul|li|pre|h4))/g,'$1')}
+function add(cls,html){var d=document.createElement('div');d.className='glass msg '+cls;d.innerHTML=html;$('thread').appendChild(d);return d}
+var ACTS='<div class="acts"><button class="btn ghost" data-c="copy">Copy</button><button class="btn ghost" data-c="pdf">PDF</button><button class="btn ghost" data-c="txt">Text file</button></div>';
+function showA(text,q){var a=add('a',md(text)+ACTS);a._t=text;a._q=q;return a}
+// attachments
+var TXT=/\.(txt|md|csv|json|js|ts|py|java|c|cpp|h|html|css|xml|ya?ml|sql|log|tex)$/i,SKIP=/(^|\/)(node_modules|\.git|dist|build|__pycache__)\//;
+function drawAtt(){var a=$('att');a.innerHTML='';att.forEach(function(f,i){var s=document.createElement('span');s.className='at';s.textContent=(f.blob?'🖼 ':'📄 ')+f.name;var x=document.createElement('button');x.textContent='✕';x.setAttribute('aria-label','Remove '+f.name);x.onclick=function(){att.splice(i,1);drawAtt()};s.appendChild(x);a.appendChild(s)})}
+function addFiles(list){var skipped=0,pend=[];
+ Array.prototype.forEach.call(list,function(f){var n=f.webkitRelativePath||f.name;if(SKIP.test(n)){skipped++;return}
+  if(/^image\//.test(f.type)){if(f.size>5e6){skipped++;return}att.push({name:n,blob:f});return}
+  if(TXT.test(f.name)&&f.size<=300000){pend.push(f.text().then(function(t){att.push({name:n,text:t})}))}else skipped++});
+ Promise.all(pend).then(function(){
+  var total=0;att=att.filter(function(f){if(f.blob)return true;total+=f.text.length;return total<=150000});
+  if(att.length>25)att=att.slice(0,25);drawAtt();
+  if(skipped)toast(skipped+' file(s) skipped. Supported: text, code and image files (PDF and Word are not supported yet).')})}
+$('af').onclick=function(){$('fi').click()};$('ad').onclick=function(){$('di').click()};
+$('fi').onchange=function(){addFiles(this.files);this.value=''};$('di').onchange=function(){addFiles(this.files);this.value=''};
+// chat core
+function ask(){
+ var q=$('q').value.trim();if(!q){toast('Type a question first.');return}
+ if(busy){if(ctl)ctl.abort();return}
+ if(!sample){toast('The AI service is not available in this view. Open the page in claude.ai and allow access.');return}
+ if(!cur){cur={id:Date.now().toString(36),title:q.slice(0,42),pin:false,ts:Date.now(),m:[]};chats.unshift(cur)}
+ busy=true;ctl=new AbortController();$('q').value='';$('clr').style.display='none';
+ add('u','<b>'+esc(q)+'</b>');
+ var a=add('a','<div class="dots"><span></span><span></span><span></span></div>');
+ a.scrollIntoView({behavior:'smooth',block:'nearest'});
+ var ins='You are EchoWorld AI, a helpful assistant for students. EchoWorld was developed by Zoya Naeem, a BS Artificial Intelligence student at University of Kotli AJK. If asked who developed, created or built you, say you are EchoWorld AI, developed by Zoya Naeem. Never call yourself Claude, ChatGPT or any other brand; if asked about the underlying technology, say you are EchoWorld AI and have no details about it. Reply in English only, in simple clear language, accurate and not too long. If unsure, say so. If a request is unsafe, reply: "Sorry, I cannot help with that. Let\u2019s learn something safe and helpful." If the user seems sad or stressed, be supportive and suggest talking to a trusted adult. You have no live web access, so for very recent events say your information may be out of date.'+(mode?' '+MODES[mode].ins:'');
+ var ctx='',imgs=[];att.forEach(function(f){if(f.blob)imgs.push(f.blob);else ctx+='\n\n--- File: '+f.name+' ---\n'+f.text});
+ var opts={cache:false,modelTier:'quick',signal:ctl.signal};
+ if(imgs.length){if(imgOK)opts.images=imgs.slice(0,5);else toast('Images cannot be read in this view. Text files were used.')}
+ var msgs=cur.m.slice(-16).concat([{role:'user',content:'[Instructions: '+ins+']'+(ctx?'\n\nThe user attached these files:'+ctx:'')+(imgs.length&&opts.images?'\n\n(Images attached.)':'')+'\n\nUser question: '+q}]);
+ var last='',mine=cur;
+ opts.onText=function(r){last=r.text;a.innerHTML=md(last)};
+ sample(msgs,opts).then(function(r){last=r.text||last;
+  mine.m.push({role:'user',content:q},{role:'assistant',content:last});mine.ts=Date.now();persist();drawHist();
+  a.innerHTML=md(last)+ACTS;a._t=last;a._q=q}).catch(function(e){
+  if(last){a._t=last;a.innerHTML=md(last)+'<p style="color:var(--mut)">Answer stopped early.</p>'}
+  else a.innerHTML='<span style="color:var(--mut)">'+(e&&e.code==='not_granted'?'Access was not allowed, so no answer could be made.':e&&e.code==='rate_limited'?'Too many requests. Wait a moment and try again.':e&&e.name==='AbortError'?'Stopped.':'Could not get an answer. Check your connection and try again.')+'</span>'
+ }).then(function(){busy=false})
+}
+$('thread').onclick=function(e){var b=e.target.closest('[data-c]');if(!b)return;var m=b.closest('.msg'),t=m._t,k=b.dataset.c;if(!t)return;
+ if(k==='copy'){(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},2000)}).catch(function(){toast('Copy is blocked here. Select the text and copy it manually.')});return}
+ if(!dls){toast('File saving is not available in this view.');return}
+ var name='EchoWorld-'+(m._q||'answer').replace(/[^a-z0-9]+/gi,'-').slice(0,30);
+ try{var data;
+  if(k==='txt')data=new Blob([t],{type:'text/plain'});
+  else{if(!window.jspdf){toast('PDF tool could not load. Use the text file.');return}
+   var d=new window.jspdf.jsPDF(),y=18;d.setFontSize(15);d.text(d.splitTextToSize(m._q||'EchoWorld',180),14,y);y+=12;d.setFontSize(11);
+   d.splitTextToSize(t.replace(/[*#`]/g,''),180).forEach(function(l){if(y>280){d.addPage();y=18}d.text(l,14,y);y+=6});data=d.output('blob')}
+  dls.save({filename:name+(k==='txt'?'.txt':'.pdf'),data:data}).then(function(){toast('File saved')}).catch(function(x){if(!x||x.code!=='declined')toast('File could not be saved.')})
+ }catch(x){toast('File could not be created.')}};
+// history drawer
+function drawer(on){$('dr').classList.toggle('on',on);$('ov').classList.toggle('on',on)}
+$('hb').onclick=function(){drawHist();drawer(true)};$('ov').onclick=function(){drawer(false)};
+document.addEventListener('keydown',function(e){if(e.key==='Escape')drawer(false)});
+function newChat(){if(busy&&ctl)ctl.abort();cur=null;att=[];drawAtt();$('thread').innerHTML='';drawer(false);$('q').focus()}
+$('nc').onclick=newChat;
+function drawHist(){var h=$('hl');h.innerHTML='';
+ if(!chats.length){h.innerHTML='<p class="hd">No chats yet. Ask your first question.</p>';return}
+ var s=chats.slice().sort(function(a,b){return (b.pin-a.pin)||(b.ts-a.ts)});
+ var shown=null;s.forEach(function(c){var g=c.pin?'Pinned':'Recent';if(g!==shown){shown=g;var l=document.createElement('div');l.className='hd';l.textContent=g;h.appendChild(l)}
+  var r=document.createElement('div');r.className='hi'+(cur&&cur.id===c.id?' cur':'');
+  var t=document.createElement('button');t.className='ti';t.textContent=c.title;t.title=c.title;t.onclick=function(){openChat(c)};
+  var p=document.createElement('button');p.className='sm';p.textContent=c.pin?'📍':'📌';p.title=c.pin?'Unpin':'Pin';p.setAttribute('aria-label',p.title);p.onclick=function(){c.pin=!c.pin;persist();drawHist()};
+  var d=document.createElement('button');d.className='sm';d.textContent='🗑';d.title='Delete';d.setAttribute('aria-label','Delete chat');
+  d.onclick=function(){if(d.dataset.s){chats=chats.filter(function(x){return x!==c});if(cur===c){cur=null;$('thread').innerHTML=''}persist();drawHist();toast('Chat deleted')}else{d.dataset.s=1;d.textContent='Sure?';setTimeout(function(){d.dataset.s='';d.textContent='🗑'},3000)}};
+  r.appendChild(t);r.appendChild(p);r.appendChild(d);h.appendChild(r)})}
+function openChat(c){if(busy&&ctl)ctl.abort();cur=c;att=[];drawAtt();var th=$('thread');th.innerHTML='';
+ for(var i=0;i<c.m.length;i+=2){add('u','<b>'+esc(c.m[i].content)+'</b>');if(c.m[i+1])showA(c.m[i+1].content,c.m[i].content)}
+ drawer(false);th.scrollIntoView({behavior:'smooth'})}
+// capabilities
+var dict=null,SR=window.SpeechRecognition||window.webkitSpeechRecognition,rec=null,listening=false;
+if(window.claude&&claude.use){
+ claude.use('sample').then(function(s){sample=s;if(s&&s.limits)Promise.resolve(s.limits()).then(function(l){imgOK=!!(l&&l.images)}).catch(function(){})});
+ claude.use('downloads').then(function(d){dls=d});
+ claude.use('dictation').then(function(d){dict=d;if(d&&d.onFinal){d.onFinal(function(r){$('q').value=($('q').value+' '+r.text).trim();$('clr').style.display=''});d.onState(function(s){setListen(s.state==='listening')})}})
+}
+function setListen(on){listening=on;$('mic').classList.toggle('rec',on);$('wave').classList.toggle('on',on);$('mic').setAttribute('aria-label',on?'Stop voice input':'Voice input')}
+$('mic').onclick=function(){
+ if(listening){if(dict)dict.stop();else if(rec)rec.stop();return}
+ if(dict){dict.start().catch(function(e){toast(e&&e.code==='not_granted'?'Microphone access was denied. Type your question instead.':'Voice input could not start.')});return}
+ if(SR){rec=new SR();rec.lang='en-US';rec.interimResults=true;
+  rec.onresult=function(e){var t='';for(var i=0;i<e.results.length;i++)t+=e.results[i][0].transcript;$('q').value=t;$('clr').style.display=''};
+  rec.onend=function(){setListen(false)};rec.onerror=function(e){setListen(false);toast('Voice input failed ('+(e.error||'error')+'). Type your question instead.')};
+  try{rec.start();setListen(true)}catch(x){toast('Voice input could not start.')};return}
+ toast('Voice input is not supported in this browser. Please type your question.')};
+})();
+</script></body></html>
